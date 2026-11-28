@@ -1,0 +1,25 @@
+{
+  "name": "stremio-reviews",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0"
+  },
+  "description": "Stremio addon: Letterboxd reviews for movies, Trakt comments for series",
+  "license": "MIT",
+  "keywords": [
+    "stremio",
+    "stremio-addon",
+    "letterboxd",
+    "trakt"
+  ]
+}
