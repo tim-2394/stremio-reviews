@@ -14,6 +14,12 @@ export const manifest = {
   types: ['movie', 'series'],
   idPrefixes: ['tt'],
   catalogs: [],
+  // ownership proof issued by stremio-addons.net after submitting the addon
+  stremioAddonsConfig: {
+    issuer: 'https://stremio-addons.net',
+    signature:
+      'eyJhbGciOiJkaXIiLCJlbmMiOiJBMTI4Q0JDLUhTMjU2In0..vBPe6Kuih9VAgRSEoogLSA.uwjDh4nMVmOBJXVm-KC01TJwbxx_57fqPPbB_CCW88bc7iT8GqgQqabIVlteWEGxlr8sCtU4k3wVjNPluwr2GCzhlZcuR6YV4emk-mK1UUWu1uBowA_6wdwnr-tfU4LP.5MxnNaXVVtRXVrWGbjrcOw',
+  },
 }
 
 const CORS = {

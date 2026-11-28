@@ -113,3 +113,9 @@ test('manifest advertises absolute logo and /logo.png serves a PNG', async () =>
   const cfg = JSON.parse((await respond('GET', `/${encodeConfig({ max: 5 })}/manifest.json`, undefined, 'https://a.b')).text)
   assert.equal(cfg.logo, 'https://a.b/logo.png')
 })
+
+test('manifest carries the stremio-addons.net verification block', async () => {
+  const m = JSON.parse((await respond('GET', '/manifest.json', undefined, 'https://a.b')).text)
+  assert.equal(m.stremioAddonsConfig.issuer, 'https://stremio-addons.net')
+  assert.ok(m.stremioAddonsConfig.signature.split('.').length === 5)
+})
