@@ -96,10 +96,10 @@ export async function reviewsFor(slug) {
   return html ? parseReviews(html, slug) : []
 }
 
-export function toStreams(reviews) {
-  return reviews.map(r => {
+export function toStreams(reviews, { max = 12, spoilers = 'hide' } = {}) {
+  return reviews.slice(0, max).map(r => {
     const head = [r.rating, r.liked ? '♥' : ''].filter(Boolean).join(' ')
-    const text = r.spoiler ? '⚠ spoilers hidden — tap to read on Letterboxd' : r.text
+    const text = r.spoiler && spoilers === 'hide' ? '⚠ spoilers hidden — tap to read on Letterboxd' : r.text
     return {
       name: `Letterboxd\n${r.name}${head ? ' ' + head : ''}`,
       description: text + (r.comments ? `\n💬 ${r.comments}` : ''),

@@ -33,9 +33,10 @@ export async function commentsFor(stremioId, key) {
   })
 }
 
-export function toStreams(comments) {
+export function toStreams(comments, { max = 12, spoilers = 'hide' } = {}) {
   return comments
     .filter(c => c.comment && !c.parent_id)
+    .slice(0, max)
     .map(c => {
       const stars = c.user_rating ? `${c.user_rating}/10` : ''
       const head = [stars, c.likes ? `♥ ${c.likes}` : ''].filter(Boolean).join(' ')
@@ -45,7 +46,7 @@ export function toStreams(comments) {
         : `https://trakt.tv/shows/${c.slug}#comment-${c.id}`
       return {
         name: `Trakt\n${user}${head ? ' ' + head : ''}`,
-        description: (c.spoiler ? '⚠ spoilers hidden — tap to read on Trakt' : c.comment)
+        description: (c.spoiler && spoilers === 'hide' ? '⚠ spoilers hidden — tap to read on Trakt' : c.comment)
           + (c.replies ? `\n💬 ${c.replies}` : ''),
         externalUrl: url,
         behaviorHints: { notWebReady: true },

@@ -11,17 +11,34 @@ review in your browser. Reviews flagged as spoilers are hidden until you open th
 
 Works alongside other addons (e.g. Stremboxd). Not affiliated with Stremio, Letterboxd or Trakt.
 
+Running a public instance: set `TRAKT_CLIENT_ID` once on the host; users can optionally bring their own.
+
 ## Install
 
-Host it (see [Deploy](#deploy)), then in Stremio: **Addons → Install from URL** and paste
-`https://<your-host>/manifest.json`. Stremio only installs remote addons over **https**.
+Open `https://<host>/configure` (or just the host's root URL). Set the options you want, then
+**Install in Stremio**. Or paste `https://<host>/manifest.json` into **Addons → Install from URL**.
+Stremio only installs remote addons over **https**. After installing, Stremio's **Configure** button
+on the addon reopens the page with your settings.
+
+You don't need a Letterboxd or Stremio login. The addon reads public pages only.
+
+### Per-user options
+
+Options are encoded into your install URL: `https://<host>/<base64url JSON>/manifest.json`.
+Nothing is stored server-side.
+
+| Option | Default | Meaning |
+|---|---|---|
+| Trakt client ID | host's | Use your own Trakt quota instead of the host's. It's an app ID, not a password, but it's visible in your URL. |
+| Rows per title | 12 | 1 to 15 |
+| Hide spoiler-flagged reviews | on | Off shows full spoiler text in the list |
 
 ## Configuration
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `TRAKT_CLIENT_ID` | for series | Trakt API client id. Without it, series return no rows; movies still work. |
-| `PORT` | no | Port for `npm start` (default `7100`). The Docker image is fixed to 7100; remap it in `docker-compose.yml` instead. |
+| `TRAKT_CLIENT_ID` | for series | The host's default Trakt client id, used when a user doesn't set their own. Without it (and without a user key) series return no rows; movies still work. |
+| `PORT` | no | Port for `npm start` (default `7100`). |
 
 ### Get a Trakt client id (free)
 
@@ -50,16 +67,6 @@ Environment Variables, deploy. Vercel picks up `server.js` automatically; `verce
 the function to `fra1`, change `regions` to be near you. Use the short production domain
 (`<project>.vercel.app`), not the per-deployment URL: that one sits behind Vercel
 Authentication and Stremio can't reach it.
-
-**Docker**:
-
-```sh
-cp .env.example .env      # set TRAKT_CLIENT_ID
-docker compose up -d --build
-```
-
-Put an https reverse proxy in front of port 7100 (Caddy, Nginx Proxy Manager, Traefik)
-or use a Cloudflare Tunnel.
 
 **Cloudflare Workers**: `npx wrangler deploy`, then
 `npx wrangler secret put TRAKT_CLIENT_ID`. Workers get a `<name>.<account>.workers.dev` URL.

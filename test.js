@@ -4,6 +4,7 @@ import { parseReviews, toStreams, slugify } from './letterboxd.js'
 import { toStreams as traktStreams } from './trakt.js'
 import { handle, respond } from './handler.js'
 import { cached } from './letterboxd.js'
+import { parseRoute, encodeConfig, normalizeConfig } from './config.js'
 
 const article = (id, user, name, { rating = '★★★★', liked = true, spoiler = false, body = 'Great.', comments = 3 } = {}) => `
 <article class="production-viewing -viewing js-production-viewing" data-viewing-id="${id}" data-person="${user}">
@@ -73,4 +74,32 @@ test('cached drops failures and evicts oldest entries', async () => {
   assert.equal(m.has('a'), false)
   for (let i = 0; i < 600; i++) await cached(m, i, 1000, async () => i)
   assert.ok(m.size <= 500)
+})
+
+test('config route: parse, clamp, ignore garbage', () => {
+  const seg = encodeConfig({ trakt: 'abcdefghijklmnop1234', max: 99, spoilers: 'show' })
+  const r = parseRoute(`/${seg}/stream/movie/tt1.json`)
+  assert.deepEqual(r.config, { max: 15, spoilers: 'show', trakt: 'abcdefghijklmnop1234' })
+  assert.equal(r.rest, '/stream/movie/tt1.json')
+  assert.equal(parseRoute('/manifest.json').rest, '/manifest.json')
+  assert.equal(parseRoute('/stream/movie/tt1.json').rest, '/stream/movie/tt1.json')
+  assert.deepEqual(parseRoute('/notbase64!!/manifest.json').config, normalizeConfig())
+  assert.equal(normalizeConfig({ trakt: 'bad key' }).trakt, undefined)
+})
+
+test('options apply: max rows and spoilers shown', () => {
+  const reviews = parseReviews(page, 'x')
+  assert.equal(toStreams(reviews, { max: 1 }).length, 1)
+  assert.doesNotMatch(toStreams(reviews, { spoilers: 'show' })[1].description, /hidden/)
+})
+
+test('configure page served at / and /<cfg>/configure, with origin escaped', async () => {
+  const seg = encodeConfig({ max: 5 })
+  for (const p of ['/', '/configure', `/${seg}/configure`]) {
+    const r = await respond('GET', p, undefined, 'https://addon.example.com')
+    assert.equal(r.status, 200)
+    assert.match(r.text, /addon\.example\.com/)
+  }
+  assert.match((await respond('GET', `/${seg}/configure`, undefined, 'https://a.b')).text, /value="5"/)
+  assert.doesNotMatch((await respond('GET', '/', undefined, 'https://x"><script>')).text, /<script>alert|x"><script>/)
 })

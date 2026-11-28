@@ -1,7 +1,0 @@
-services:
-  reviews:
-    build: .
-    restart: unless-stopped
-    env_file: .env
-    ports:
-      - "7100:7100"
