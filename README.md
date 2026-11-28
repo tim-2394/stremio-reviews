@@ -1,54 +1,65 @@
-# Stremio Reviews & Comments
+<p align="center">
+  <img src="assets/banner.svg" alt="Reviews & Comments for Stremio" width="100%">
+</p>
 
-A [Stremio](https://www.stremio.com) addon that puts community opinions in the stream list.
+<p align="center">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue">
+  <img alt="Node 20.18.1+" src="https://img.shields.io/badge/node-%E2%89%A520.18.1-339933">
+  <img alt="Stremio addon" src="https://img.shields.io/badge/Stremio-addon-8b5cf6">
+</p>
 
-- **Movies** — popular reviews from [Letterboxd](https://letterboxd.com)
-- **Series & episodes** — top comments from [Trakt](https://trakt.tv) (per episode)
+Stremio has no comments section. This addon adds one.
+Open a **movie** and see popular [Letterboxd](https://letterboxd.com) reviews.
+Open a **series episode** and see top [Trakt](https://trakt.tv) comments for that exact episode.
 
-Stremio has no comments feature, so each review is shown as a row in the stream list:
-author, rating and likes in the title, review text underneath. Tap a row to open the
-review in your browser. Reviews flagged as spoilers are hidden until you open them.
+<p align="center">
+  <img src="assets/preview.svg" alt="Review rows in Stremio's stream list" width="640">
+</p>
 
-Works alongside other addons (e.g. Stremboxd). Not affiliated with Stremio, Letterboxd or Trakt.
-
-Running a public instance: set `TRAKT_CLIENT_ID` once on the host; users can optionally bring their own.
+Reviews appear as rows in the stream list. Tap a row to read the full review in your browser.
+Spoiler-flagged reviews stay hidden until you open them.
 
 ## Install
 
-Open `https://<host>/configure` (or just the host's root URL). Set the options you want, then
-**Install in Stremio**. Or paste `https://<host>/manifest.json` into **Addons → Install from URL**.
-Stremio only installs remote addons over **https**. After installing, Stremio's **Configure** button
-on the addon reopens the page with your settings.
+1. Open **<https://stremio-comment-section.vercel.app/configure>**
+2. Pick your options (all optional).
+3. Click **Install in Stremio**.
 
-You don't need a Letterboxd or Stremio login. The addon reads public pages only.
+No Letterboxd or Stremio login needed. Works alongside your other addons.
 
-### Per-user options
+## Options
 
-Options are encoded into your install URL: `https://<host>/<base64url JSON>/manifest.json`.
-Nothing is stored server-side.
+Everything is optional and lives in your install URL. Nothing is stored on the server.
 
-| Option | Default | Meaning |
+| Option | Default | |
 |---|---|---|
-| Trakt client ID | host's | Use your own Trakt quota instead of the host's. It's an app ID, not a password, but it's visible in your URL. |
 | Rows per title | 12 | 1 to 15 |
-| Hide spoiler-flagged reviews | on | Off shows full spoiler text in the list |
+| Hide spoilers | on | Off shows full spoiler text in the list |
+| Your own Trakt client ID | host's | Free at [trakt.tv/oauth/applications](https://trakt.tv/oauth/applications), redirect URI `urn:ietf:wg:oauth:2.0:oob`. An app ID, not a password, but visible in your URL. |
 
-## Configuration
+## How it works
 
-| Variable | Required | Purpose |
-|---|---|---|
-| `TRAKT_CLIENT_ID` | for series | The host's default Trakt client id, used when a user doesn't set their own. Without it (and without a user key) series return no rows; movies still work. |
-| `PORT` | no | Port for `npm start` (default `7100`). |
+```mermaid
+flowchart LR
+  S[Stremio] -->|IMDb id| A[This addon]
+  A -->|movie| L[Letterboxd film page]
+  A -->|series episode| T[Trakt comments API]
+  L --> R[Review rows]
+  T --> R
+  R --> S
+```
 
-### Get a Trakt client id (free)
+Letterboxd has no public reviews API, so movie reviews are read from the public film page
+(about 12 popular reviews). Results are cached. Any failure returns an empty list, so the
+addon never blocks Stremio.
 
-1. Sign in at trakt.tv and open <https://trakt.tv/oauth/applications> → **New Application**.
-2. Name: anything. Redirect URI: `urn:ietf:wg:oauth:2.0:oob`. Save.
-3. Copy the **Client ID**. The secret isn't needed.
+## Limitations
 
-## Run locally
+- Movies show about 12 popular reviews, no pagination.
+- Rows aren't playable. They open a link, which some Stremio clients may not support.
+- Scraping depends on Letterboxd's markup and can stop working at any time.
 
-Node 20.18.1 or newer.
+## Development
 
 ```sh
 npm install
@@ -56,57 +67,15 @@ TRAKT_CLIENT_ID=your_id npm start   # http://localhost:7100/manifest.json
 npm test
 ```
 
-macOS note: port 7000 is used by AirPlay Receiver, hence the 7100 default.
+Needs Node 20.18.1+. Deployed on Vercel; set `TRAKT_CLIENT_ID` as the default Trakt key.
 
-## Deploy
+## Legal and privacy
 
-All targets share one request handler (`handler.js`).
-
-**Vercel** (what the author uses): import the repo, add `TRAKT_CLIENT_ID` under
-Environment Variables, deploy. Vercel picks up `server.js` automatically; `vercel.json` pins
-the function to `fra1`, change `regions` to be near you. Use the short production domain
-(`<project>.vercel.app`), not the per-deployment URL: that one sits behind Vercel
-Authentication and Stremio can't reach it.
-
-**Cloudflare Workers**: `npx wrangler deploy`, then
-`npx wrangler secret put TRAKT_CLIENT_ID`. Workers get a `<name>.<account>.workers.dev` URL.
-
-## How it works
-
-```
-Stremio ──/stream/movie/tt0133093.json──▶ handler.js
-   movie:  IMDb id ─▶ Letterboxd slug ─▶ film page ─▶ "Popular reviews" ─▶ streams
-   series: tt…:S:E ─▶ Trakt search ─▶ /shows/{slug}/seasons/S/episodes/E/comments/likes ─▶ top 15 ─▶ streams
-```
-
-- **Slug lookup** races two sources and takes the first that succeeds: Cinemeta title/year
-  guessed into a slug and verified against the IMDb link on the Letterboxd page, and a Wikidata
-  query (IMDb `P345` → Letterboxd `P6127`). Every upstream call has a timeout.
-- **Reviews** come from the popular-reviews block of the film page (~12). Letterboxd has no
-  public reviews API, so this is HTML scraping and can break if the markup changes.
-  Requests identify themselves with a descriptive User-Agent.
-- **Caching**: bounded in-memory caches per instance (pages 6 h, slugs 30 d, Trakt 1 h) plus
-  `Cache-Control` for CDNs (6 h for results). Failed lookups aren't cached; empty or error
-  responses are CDN-cached for 30 s.
-- Failures never break Stremio: any error returns an empty stream list.
-
-## Limitations
-
-- Movies show only ~12 popular Letterboxd reviews; no pagination.
-- Rows are not playable; they open a link. Some Stremio clients (e.g. certain TV builds)
-  may not open `externalUrl`.
-- Scraping depends on third-party markup and bot rules, and can stop working at any time.
-- Trakt's API is rate limited; the caching keeps usage low.
-
-## Legal & privacy
-
-- Letterboxd's terms of use restrict automated access to the site, and it offers an official
-  API on request. This project scrapes public film pages for **personal, non-commercial use**,
-  keeps request volume low through caching, and links back to every review. If you run a public
-  instance, you are responsible for complying with Letterboxd's and Trakt's terms.
-- Review and comment text belongs to its authors.
-- Whoever hosts the addon sees the IMDb ids that Stremio requests (what you open). Nothing is
-  stored beyond short-lived in-memory caches.
+Not affiliated with Stremio, Letterboxd or Trakt. Letterboxd's terms restrict automated access
+and it offers an official API on request. This project reads public film pages for personal,
+non-commercial use, caches heavily, and links back to every review. Anyone running a public
+instance must comply with both services' terms. Review text belongs to its authors.
+The host sees the IMDb ids Stremio requests and stores nothing beyond short-lived memory caches.
 
 ## License
 

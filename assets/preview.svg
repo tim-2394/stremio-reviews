@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="470" viewBox="0 0 760 470" role="img" aria-label="Mock-up of review rows in Stremio's stream list">
+  <style>
+    text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}
+    .h{fill:#e6e9ef;font-size:18px;font-weight:600}
+    .tag{fill:#0f1117;font-size:12px;font-weight:700}
+    .n{fill:#e6e9ef;font-size:16px;font-weight:600}
+    .s{fill:#ffb020;font-size:16px}
+    .t{fill:#aab3c2;font-size:15px}
+    .m{fill:#6b7686;font-size:13px}
+  </style>
+  <rect width="760" height="470" rx="18" fill="#12141a"/>
+  <rect x="0" y="0" width="760" height="58" rx="18" fill="#1a1d26"/>
+  <rect x="0" y="40" width="760" height="18" fill="#1a1d26"/>
+  <text x="28" y="36" class="h">Streams</text>
+  <text x="732" y="36" text-anchor="end" class="m">Example: a movie page</text>
+
+  <g transform="translate(24 78)">
+    <rect width="712" height="92" rx="12" fill="#1c1f29"/>
+    <rect x="16" y="16" width="86" height="22" rx="11" fill="#00e054"/>
+    <text x="59" y="32" text-anchor="middle" class="tag">Letterboxd</text>
+    <text x="116" y="33" class="n">Ann</text><text x="160" y="33" class="s">★★★★½  ♥</text>
+    <text x="16" y="62" class="t">Looks like a dream and moves like one. The last twenty minutes</text>
+    <text x="16" y="80" class="t">are some of the best cinema I've seen this year.</text>
+    <text x="696" y="33" text-anchor="end" class="m">💬 18</text>
+  </g>
+
+  <g transform="translate(24 182)">
+    <rect width="712" height="92" rx="12" fill="#1c1f29"/>
+    <rect x="16" y="16" width="86" height="22" rx="11" fill="#00e054"/>
+    <text x="59" y="32" text-anchor="middle" class="tag">Letterboxd</text>
+    <text x="116" y="33" class="n">Ben</text><text x="158" y="33" class="s">★★★</text>
+    <text x="16" y="62" class="t">Beautiful, but I wanted more from the second act. Great score</text>
+    <text x="16" y="80" class="t">though.</text>
+  </g>
+
+  <g transform="translate(24 286)">
+    <rect width="712" height="76" rx="12" fill="#1c1f29"/>
+    <rect x="16" y="16" width="86" height="22" rx="11" fill="#00e054"/>
+    <text x="59" y="32" text-anchor="middle" class="tag">Letterboxd</text>
+    <text x="116" y="33" class="n">Cleo</text><text x="166" y="33" class="s">★★★★★  ♥</text>
+    <text x="16" y="58" class="t">⚠ Spoilers hidden. Tap to read on Letterboxd</text>
+  </g>
+
+  <g transform="translate(24 374)">
+    <rect width="712" height="76" rx="12" fill="#1c1f29"/>
+    <rect x="16" y="16" width="52" height="22" rx="11" fill="#ed1c24"/>
+    <text x="42" y="32" text-anchor="middle" class="tag" style="fill:#fff">Trakt</text>
+    <text x="82" y="33" class="n">Dana</text><text x="132" y="33" class="s">9/10  ♥ 24</text>
+    <text x="16" y="62" class="t">Series view: top comments for this exact episode.</text>
+  </g>
+</svg>

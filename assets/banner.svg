@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-label="Reviews and Comments for Stremio">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1f2a"/>
+      <stop offset="1" stop-color="#0f1117"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#00e054"/>
+      <stop offset="0.5" stop-color="#40bcf4"/>
+      <stop offset="1" stop-color="#8b5cf6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="280" rx="20" fill="url(#bg)"/>
+  <rect x="60" y="226" width="140" height="6" rx="3" fill="url(#glow)"/>
+  <g transform="translate(60 70)" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+    <text y="52" font-size="58" font-weight="700" fill="#ffffff">Reviews &amp; Comments</text>
+    <text y="100" font-size="26" fill="#9aa4b2">Community opinions inside Stremio</text>
+    <text y="140" font-size="20" fill="#6b7686">Letterboxd for movies  ·  Trakt for series</text>
+  </g>
+  <g transform="translate(900 140)">
+    <circle cx="0" cy="0" r="46" fill="#ff8000" opacity="0.95"/>
+    <circle cx="70" cy="0" r="46" fill="#00e054" opacity="0.95"/>
+    <circle cx="140" cy="0" r="46" fill="#40bcf4" opacity="0.95"/>
+    <circle cx="35" cy="0" r="20" fill="#0f1117" opacity="0.35"/>
+    <circle cx="105" cy="0" r="20" fill="#0f1117" opacity="0.35"/>
+  </g>
+</svg>
