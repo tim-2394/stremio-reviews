@@ -1,15 +1,8 @@
-import { handle } from './handler.js'
-
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': '*',
-  'Content-Type': 'application/json',
-}
+import { respond } from './handler.js'
 
 export default {
   async fetch(req, env) {
-    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
-    const { code, body } = await handle(decodeURIComponent(new URL(req.url).pathname), env.TRAKT_CLIENT_ID)
-    return new Response(JSON.stringify(body), { status: code, headers: cors })
+    const { status, headers, text } = await respond(req.method, new URL(req.url).pathname, env.TRAKT_CLIENT_ID)
+    return new Response(status === 204 ? null : text, { status, headers })
   },
 }

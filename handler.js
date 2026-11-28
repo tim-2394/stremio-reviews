@@ -12,7 +12,25 @@ export const manifest = {
   catalogs: [],
 }
 
-// returns { code, body } for a request path; traktKey may be undefined
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': '*',
+  'Content-Type': 'application/json',
+}
+const LONG = 'public, s-maxage=21600, stale-while-revalidate=86400'
+const SHORT = 'public, s-maxage=30'
+
+// raw URL pathname (still percent-encoded) -> { status, headers, text }. Never throws.
+export async function respond(method, rawPath, traktKey) {
+  if (method === 'OPTIONS') return { status: 204, headers: CORS, text: '' }
+  let r
+  try { r = await handle(decodeURIComponent(rawPath), traktKey) }
+  catch (e) { r = { code: e instanceof URIError ? 400 : 500, body: { error: 'bad request' } } }
+  const cache = r.code === 200 && (r.body.streams?.length || r.body === manifest) ? LONG : SHORT
+  return { status: r.code, headers: { ...CORS, 'Cache-Control': cache }, text: JSON.stringify(r.body) }
+}
+
+// returns { code, body } for a decoded request path; traktKey may be undefined
 export async function handle(path, traktKey) {
   if (path === '/manifest.json') return { code: 200, body: manifest }
   const sm = path.match(/^\/stream\/series\/(tt\d+(?::\d+:\d+)?)\.json$/)

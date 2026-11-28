@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parseReviews, toStreams, slugify } from './letterboxd.js'
 import { toStreams as traktStreams } from './trakt.js'
-import { handle } from './handler.js'
+import { handle, respond } from './handler.js'
+import { cached } from './letterboxd.js'
 
 const article = (id, user, name, { rating = '★★★★', liked = true, spoiler = false, body = 'Great.', comments = 3 } = {}) => `
 <article class="production-viewing -viewing js-production-viewing" data-viewing-id="${id}" data-person="${user}">
@@ -55,4 +56,21 @@ test('handler routes and degrades gracefully', async () => {
   assert.equal((await handle('/manifest.json')).body.types.join(), 'movie,series')
   assert.equal((await handle('/nope')).code, 404)
   assert.deepEqual((await handle('/stream/series/tt1:1:1.json', undefined)).body, { streams: [] })
+})
+
+test('respond survives malformed paths and sets cache headers', async () => {
+  const bad = await respond('GET', '/%E0%A4%A')
+  assert.equal(bad.status, 400)
+  const ok = await respond('GET', '/manifest.json')
+  assert.match(ok.headers['Cache-Control'], /s-maxage=21600/)
+  assert.equal((await respond('OPTIONS', '/x')).status, 204)
+  assert.match((await respond('GET', '/stream/series/tt1:1:1.json')).headers['Cache-Control'], /s-maxage=30$/)
+})
+
+test('cached drops failures and evicts oldest entries', async () => {
+  const m = new Map()
+  await assert.rejects(cached(m, 'a', 1000, async () => { throw new Error('x') }))
+  assert.equal(m.has('a'), false)
+  for (let i = 0; i < 600; i++) await cached(m, i, 1000, async () => i)
+  assert.ok(m.size <= 500)
 })

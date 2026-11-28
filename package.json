@@ -9,7 +9,7 @@
     "test": "node test.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.18.1"
   },
   "dependencies": {
     "cheerio": "^1.2.0"
@@ -21,5 +21,13 @@
     "stremio-addon",
     "letterboxd",
     "trakt"
-  ]
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tim-2394/stremio-reviews.git"
+  },
+  "homepage": "https://github.com/tim-2394/stremio-reviews#readme",
+  "bugs": {
+    "url": "https://github.com/tim-2394/stremio-reviews/issues"
+  }
 }

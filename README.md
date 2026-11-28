@@ -21,7 +21,7 @@ Host it (see [Deploy](#deploy)), then in Stremio: **Addons → Install from URL*
 | Variable | Required | Purpose |
 |---|---|---|
 | `TRAKT_CLIENT_ID` | for series | Trakt API client id. Without it, series return no rows; movies still work. |
-| `PORT` | no | Port for the Node server (default `7100`). |
+| `PORT` | no | Port for `npm start` (default `7100`). The Docker image is fixed to 7100; remap it in `docker-compose.yml` instead. |
 
 ### Get a Trakt client id (free)
 
@@ -30,6 +30,8 @@ Host it (see [Deploy](#deploy)), then in Stremio: **Addons → Install from URL*
 3. Copy the **Client ID**. The secret isn't needed.
 
 ## Run locally
+
+Node 20.18.1 or newer.
 
 ```sh
 npm install
@@ -67,17 +69,18 @@ or use a Cloudflare Tunnel.
 ```
 Stremio ──/stream/movie/tt0133093.json──▶ handler.js
    movie:  IMDb id ─▶ Letterboxd slug ─▶ film page ─▶ "Popular reviews" ─▶ streams
-   series: tt…:S:E ─▶ Trakt search ─▶ /shows/{slug}/seasons/S/episodes/E/comments ─▶ streams
+   series: tt…:S:E ─▶ Trakt search ─▶ /shows/{slug}/seasons/S/episodes/E/comments/likes ─▶ top 15 ─▶ streams
 ```
 
 - **Slug lookup** races two sources and takes the first that succeeds: Cinemeta title/year
   guessed into a slug and verified against the IMDb link on the Letterboxd page, and a Wikidata
   query (IMDb `P345` → Letterboxd `P6127`). Every upstream call has a timeout.
 - **Reviews** come from the popular-reviews block of the film page (~12). Letterboxd has no
-  public reviews API, so this is HTML scraping and can break if the markup changes. Its
-  Cloudflare protection blocks browser-like User-Agents, so a plain one is sent.
-- **Caching**: in-memory per instance (pages 6 h, slugs 30 d) plus `Cache-Control` for CDNs.
-  Errors and empty results are cached for 30 s only.
+  public reviews API, so this is HTML scraping and can break if the markup changes.
+  Requests identify themselves with a descriptive User-Agent.
+- **Caching**: bounded in-memory caches per instance (pages 6 h, slugs 30 d, Trakt 1 h) plus
+  `Cache-Control` for CDNs (6 h for results). Failed lookups aren't cached; empty or error
+  responses are CDN-cached for 30 s.
 - Failures never break Stremio: any error returns an empty stream list.
 
 ## Limitations
@@ -85,7 +88,18 @@ Stremio ──/stream/movie/tt0133093.json──▶ handler.js
 - Movies show only ~12 popular Letterboxd reviews; no pagination.
 - Rows are not playable; they open a link. Some Stremio clients (e.g. certain TV builds)
   may not open `externalUrl`.
-- Scraping depends on third-party markup and bot rules. Be considerate and don't remove the caching.
+- Scraping depends on third-party markup and bot rules, and can stop working at any time.
+- Trakt's API is rate limited; the caching keeps usage low.
+
+## Legal & privacy
+
+- Letterboxd's terms of use restrict automated access to the site, and it offers an official
+  API on request. This project scrapes public film pages for **personal, non-commercial use**,
+  keeps request volume low through caching, and links back to every review. If you run a public
+  instance, you are responsible for complying with Letterboxd's and Trakt's terms.
+- Review and comment text belongs to its authors.
+- Whoever hosts the addon sees the IMDb ids that Stremio requests (what you open). Nothing is
+  stored beyond short-lived in-memory caches.
 
 ## License
 

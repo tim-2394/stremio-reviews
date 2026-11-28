@@ -1,23 +1,19 @@
+import { cached as cachedIn } from './letterboxd.js'
+
 const API = 'https://api.trakt.tv'
 const TTL = 3600e3
 const cache = new Map()
-
-function cached(key, load) {
-  const hit = cache.get(key)
-  if (hit && Date.now() - hit.t < TTL) return hit.p
-  const p = load().catch(e => { cache.delete(key); throw e })
-  cache.set(key, { t: Date.now(), p })
-  return p
-}
+const cached = (key, load) => cachedIn(cache, key, TTL, load)
 
 async function get(path, key) {
   const r = await fetch(API + path, {
     headers: {
       'Content-Type': 'application/json',
-      'User-Agent': 'stremio-letterboxd-comments/0.1',
+      'User-Agent': 'stremio-reviews/0.1 (+https://github.com/tim-2394/stremio-reviews)',
       'trakt-api-version': '2',
       'trakt-api-key': key,
     },
+    signal: AbortSignal.timeout(5000),
   })
   if (r.status === 404) return null
   if (!r.ok) throw new Error('trakt ' + r.status + ' ' + path)

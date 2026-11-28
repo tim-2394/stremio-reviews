@@ -1,16 +1,20 @@
 import * as cheerio from 'cheerio'
 
-const UA = 'stremio-letterboxd-comments/0.1' // Cloudflare blocks browser-like UAs here
+const UA = 'stremio-reviews/0.1 (+https://github.com/tim-2394/stremio-reviews)'
 const slugCache = new Map()
 const pageCache = new Map()
 const SLUG_TTL = 30 * 24 * 3600e3
 const PAGE_TTL = 6 * 3600e3
 
-function cached(map, key, ttl, load) {
+const MAX_ENTRIES = 500
+
+export function cached(map, key, ttl, load) {
   const hit = map.get(key)
   if (hit && Date.now() - hit.t < ttl) return hit.p
   const p = load().catch(e => { map.delete(key); throw e })
+  map.delete(key)
   map.set(key, { t: Date.now(), p })
+  while (map.size > MAX_ENTRIES) map.delete(map.keys().next().value) // evict oldest
   return p
 }
 
@@ -40,7 +44,7 @@ async function guessSlug(imdbId) {
   const year = String(meta.year || meta.releaseInfo || '').slice(0, 4)
   for (const c of [base, year && `${base}-${year}`].filter(Boolean)) {
     const html = await pageFor(c)
-    if (html && html.includes(`imdb.com/title/${imdbId}`)) return c
+    if (html && new RegExp(`imdb\\.com/title/${imdbId}(?!\\d)`).test(html)) return c
   }
   throw new Error('no match')
 }
@@ -58,7 +62,7 @@ async function wikidataSlug(imdbId) {
 // first one to succeed wins
 export function slugFor(imdbId) {
   return cached(slugCache, imdbId, SLUG_TTL, () =>
-    Promise.any([guessSlug(imdbId), wikidataSlug(imdbId)]).catch(() => null))
+    Promise.any([guessSlug(imdbId), wikidataSlug(imdbId)]).catch(() => { throw new Error('no letterboxd slug for ' + imdbId) }))
 }
 
 export function parseReviews(html, slug) {
@@ -70,6 +74,7 @@ export function parseReviews(html, slug) {
     const text = body.find('p').map((_, p) => $(p).text().trim()).get().filter(Boolean).join('\n\n')
     if (!text) return
     const user = a.attr('data-person')
+    if (!user) return
     const id = a.attr('data-viewing-id')
     out.push({
       user,
