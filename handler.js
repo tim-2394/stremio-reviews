@@ -6,7 +6,7 @@ import { LOGO_PNG } from './logo.js'
 
 export const manifest = {
   id: 'community.letterboxd.comments',
-  version: '0.1.0',
+  version: '0.1.1',
   name: 'Reviews & Comments',
   description: 'Movies: Letterboxd reviews. Series/episodes: Trakt comments. Shown in the stream list; click a row to open it.',
   behaviorHints: { configurable: true },
