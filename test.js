@@ -103,3 +103,13 @@ test('configure page served at / and /<cfg>/configure, with origin escaped', asy
   assert.match((await respond('GET', `/${seg}/configure`, undefined, 'https://a.b')).text, /value="5"/)
   assert.doesNotMatch((await respond('GET', '/', undefined, 'https://x"><script>')).text, /<script>alert|x"><script>/)
 })
+
+test('manifest advertises absolute logo and /logo.png serves a PNG', async () => {
+  const m = JSON.parse((await respond('GET', '/manifest.json', undefined, 'https://addon.example.com')).text)
+  assert.equal(m.logo, 'https://addon.example.com/logo.png')
+  const l = await respond('GET', '/logo.png')
+  assert.equal(l.headers['Content-Type'], 'image/png')
+  assert.deepEqual([...l.body.subarray(1, 4)], [0x50, 0x4e, 0x47])
+  const cfg = JSON.parse((await respond('GET', `/${encodeConfig({ max: 5 })}/manifest.json`, undefined, 'https://a.b')).text)
+  assert.equal(cfg.logo, 'https://a.b/logo.png')
+})

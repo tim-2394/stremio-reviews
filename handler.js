@@ -2,6 +2,7 @@ import { slugFor, reviewsFor, toStreams } from './letterboxd.js'
 import * as trakt from './trakt.js'
 import { parseRoute } from './config.js'
 import { configurePage } from './configure.js'
+import { LOGO_PNG } from './logo.js'
 
 export const manifest = {
   id: 'community.letterboxd.comments',
@@ -30,13 +31,16 @@ export async function respond(method, rawPath, traktKey, origin = '') {
   try {
     const path = decodeURIComponent(rawPath)
     const { config, rest } = parseRoute(path)
+    if (rest === '/logo.png') {
+      return { status: 200, headers: { 'Content-Type': 'image/png', 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'public, max-age=604800' }, body: LOGO_PNG }
+    }
     if (rest === '/' || rest === '/configure') {
       return { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }, text: configurePage(safeOrigin(origin), config) }
     }
-    r = await handle(rest, config.trakt || traktKey, config)
+    r = await handle(rest, config.trakt || traktKey, { ...config, origin: safeOrigin(origin) })
   }
   catch (e) { r = { code: e instanceof URIError ? 400 : 500, body: { error: 'bad request' } } }
-  const cache = r.code === 200 && (r.body.streams?.length || r.body === manifest) ? LONG : SHORT
+  const cache = r.code === 200 && (r.body.streams?.length || r.body.id === manifest.id) ? LONG : SHORT
   return { status: r.code, headers: { ...CORS, 'Cache-Control': cache }, text: JSON.stringify(r.body) }
 }
 
@@ -44,7 +48,7 @@ const safeOrigin = o => (/^https?:\/\/[A-Za-z0-9.:-]+$/.test(o) ? o : '')
 
 // returns { code, body } for a decoded, config-free request path; traktKey may be undefined
 export async function handle(path, traktKey, opts = {}) {
-  if (path === '/manifest.json') return { code: 200, body: manifest }
+  if (path === '/manifest.json') return { code: 200, body: opts.origin ? { ...manifest, logo: opts.origin + '/logo.png' } : manifest }
   const sm = path.match(/^\/stream\/series\/(tt\d+(?::\d+:\d+)?)\.json$/)
   if (sm) {
     if (!traktKey) { console.error('TRAKT_CLIENT_ID not set'); return { code: 200, body: { streams: [] } } }
