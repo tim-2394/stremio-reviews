@@ -13,7 +13,7 @@ Open a **movie** and see popular [Letterboxd](https://letterboxd.com) reviews.
 Open a **series episode** and see top [Trakt](https://trakt.tv) comments for that exact episode.
 
 <p align="center">
-  <img src="assets/preview.svg" alt="Review rows in Stremio's stream list" width="640">
+  <img src="assets/screenshot.png" alt="Review rows in Stremio's stream list" width="360">
 </p>
 
 Reviews appear as rows in the stream list. Tap a row to read the full review in your browser.
